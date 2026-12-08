@@ -1,0 +1,33 @@
+### 1. naive version, n=1024, 6 ranks (started in background; ps taken after 15 s)
+### 2. cluster state while stuck
+NAME      IMAGE              COMMAND                  SERVICE   CREATED       STATUS                 PORTS
+node0     scx61-heat-node0   "/usr/local/bin/entr…"   node0     6 hours ago   Up 6 hours (healthy)   0.0.0.0:2222->22/tcp, [::]:2222->22/tcp
+node1     scx61-heat-node1   "/usr/local/bin/entr…"   node1     6 hours ago   Up 6 hours             22/tcp
+node2     scx61-heat-node2   "/usr/local/bin/entr…"   node2     6 hours ago   Up 6 hours             22/tcp
+### 3. rank processes while stuck
+-- node0
+  18174  0.1 Ss   bash -c timeout 40 mpirun --hostfile hostfile -n 6 --tag-output python3 src/distributed/heat
+  18180  0.0 S    timeout 40 mpirun --hostfile hostfile -n 6 --tag-output python3 src/distributed/heat_mpi_nai
+  18181  0.7 Sl   mpirun --hostfile hostfile -n 6 --tag-output python3 src/distributed/heat_mpi_naive.py --n 1
+  18187 98.3 Rl   python3 src/distributed/heat_mpi_naive.py --n 1024 --steps 5
+  18188 98.2 Rl   python3 src/distributed/heat_mpi_naive.py --n 1024 --steps 5
+-- node1
+    228 98.2 Rl   python3 src/distributed/heat_mpi_naive.py --n 1024 --steps 5
+    229 98.4 Rl   python3 src/distributed/heat_mpi_naive.py --n 1024 --steps 5
+-- node2
+    210 98.0 Rl   python3 src/distributed/heat_mpi_naive.py --n 1024 --steps 5
+    211 98.4 Rl   python3 src/distributed/heat_mpi_naive.py --n 1024 --steps 5
+### 4. last line per rank
+[1,0]<stdout>:rank 0 step 0: entering Send
+[1,1]<stdout>:rank 1 step 0: entering Send
+[1,2]<stdout>:rank 2 step 0: entering Send
+[1,3]<stdout>:rank 3 step 0: entering Send
+[1,4]<stdout>:rank 4 step 0: entering Send
+[1,5]<stdout>:rank 5 step 0: entering Send
+### 5. message size vs eager limit
+n=1024 row = 8192 bytes;  n=256 row = 2048 bytes
+           MCA btl vader: parameter "btl_vader_eager_limit" (current value: "4096", data source: default, level: 4 tuner/basic, type: size_t)
+### 6. raise the eager limit -> does it pass?
+total heat=6553600.000000  max=100.000000  time=0.039 s
+wrote results/dist_1024.npy
+exit: 0
