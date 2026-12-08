@@ -1,0 +1,4 @@
+# Versions installed in the cluster image (fill the real ones after: docker exec node0 pip list)
+ray==2.60.0
+# numpy and mpi4py come from Debian bookworm packages (python3-numpy, python3-mpi4py); Open MPI 4.1.4
+matplotlib   # host only, for docs/speedup.png

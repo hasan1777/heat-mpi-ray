@@ -1,0 +1,37 @@
+# Same 3-node cluster as the course (Week 1-5). The repo root is mounted at
+# /home/student/work on every node, so mpirun and Ray find the same files.
+# NOTE: stop the course cluster first (docker compose down) - container names are the same.
+name: scx61-heat
+services:
+  node0:
+    build: .
+    hostname: node0
+    container_name: node0
+    networks: [clusternet]
+    healthcheck:
+      test: ["CMD-SHELL", "ssh-keyscan -T 1 -p 22 127.0.0.1 2>/dev/null | grep -q '^127.0.0.1 ssh-' || exit 1"]
+      interval: 20s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+    ports: ["2222:22"]
+    volumes: [".:/home/student/work"]
+  node1:
+    build: .
+    hostname: node1
+    container_name: node1
+    networks: [clusternet]
+    depends_on:
+      node0: {condition: service_healthy}
+    volumes: [".:/home/student/work"]
+  node2:
+    build: .
+    hostname: node2
+    container_name: node2
+    networks: [clusternet]
+    depends_on:
+      node0: {condition: service_healthy}
+    volumes: [".:/home/student/work"]
+networks:
+  clusternet:
+    driver: bridge
