@@ -2,9 +2,6 @@
 
 ## 2. Team
 SCx61 Distributed Computing, BFCAI Benha University, Fall 2026. Supervisor: Eng. Nourhan Sabir.
-| Name | GitHub |
-|---|---|
-|  |  |
 
 ## 3. Demo
 <!-- video link + one GIF/screenshot -->
