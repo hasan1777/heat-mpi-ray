@@ -1,3 +1,4 @@
+
 # Contributions
 Rows follow the git history (`git shortlog -sn --all`). The % column is left for the team to agree on.
 
@@ -9,5 +10,3 @@ Rows follow the git history (`git shortlog -sn --all`). The % column is left for
 | مصطفى سامح سالم | mustafasaaam | `docs/architecture.jpeg`, `docs/readme_sections.md` | |
 | مصطفى عادل عبدالفتاح | mostafaadelabdulfattah-max | Web console (`webui/`), MPI 2D (`Comm.Split`) | |
 | محمود راضي الجمال | MahmoudElgamal77 | Clone test, demo video, LinkedIn draft | |
-
-
