@@ -1,4 +1,3 @@
-
 # Contributions
 Rows follow the git history (`git shortlog -sn --all`). The % column is left for the team to agree on.
 
