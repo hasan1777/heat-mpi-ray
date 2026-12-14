@@ -1,23 +1,31 @@
-# Why the speedup stops (measured)
+# Scaling analysis (MPI, 1D halo exchange)
 
-All 3 "nodes" are Docker containers on ONE laptop (Docker reports 16 CPUs, 3.6 GiB memory), so they share CPU and memory.
+## Setup
+- Problem: 1024x1024 grid, 500 steps, alpha = 0.2
+- Machine: Hassan's laptop, WSL2; `nproc` = 16, 3.6 GiB RAM visible to WSL
+- Cluster: 4 Docker containers (node0..node3), 2 MPI slots each, Open MPI 4.1.4
+- Method: 3 runs per worker count; the table uses the median
+- The measurements were taken by Hassan; the chart and this analysis were prepared by the member who owns this file.
 
-## Results
-| Experiment | Result |
-|---|---|
-| Serial, 1024x1024, 500 steps, 3 runs | 6.499, 6.380, 5.492 s (median 6.380 s) |
-| MPI 1/2/4/6 ranks, 1024x1024, 500 steps (median) | 7.474 / 4.589 / 3.745 / 3.355 s = speedup 1.00 / 1.63 / 2.00 / 2.23x |
-| MPI 1/2/4/6 ranks, 4096x4096, 100 steps (median) | 29.451 / 24.914 / 24.862 / 22.380 s = speedup 1.00 / 1.18 / 1.18 / 1.32x (`benchmarks/results_4096.csv`) |
+## Results (MPI)
+| workers | median time (s) | speedup | efficiency | min / max (s) |
+|---|---|---|---|---|
+| 1 | 6.422 | 1.00x | 100% | 6.01 / 6.50 |
+| 2 | 6.146 | 1.04x | 52% | 4.85 / 6.92 |
+| 4 | 4.014 | 1.60x | 40% | 3.77 / 4.60 |
+| 6 | 3.561 | 1.80x | 30% | 3.34 / 3.65 |
+| 8 | 4.135 | 1.55x | 19% | 3.25 / 4.69 |
 
-## Control experiment (no MPI at all)
-The same serial program, started 1 time vs 6 times at once in node0:
-- 4096x4096, 20 steps: alone 6.354 s; 6 at once 29.9-32.3 s each.
-- 2048x2048, 80 steps: alone 4.693 s; 6 at once 23.1-23.6 s each.
+![speedup](speedup.png)
 
-Six processes finish in about 23.6 s, while running them one after the other would take 6 x 4.69 = 28.2 s. So this machine gives only about 1.2x total throughput for 6 parallel processes, even without any message passing.
+## Control experiment
+Eight serial runs (n=1024, 500 steps) started at the same time each took about 58.5-59.6 s, while one serial run alone took 8.584 s. Each run became about 6.9x slower, so the total throughput only grew about 1.16x. This means the machine gives almost no real parallel capacity, even though `nproc` reports 16.
 
-## Conclusion
-- A bigger grid did NOT improve the speedup (1.32x at 4096^2 vs 2.23x at 1024^2) although the halo messages are tiny (32 KB per step), so communication is not the main limit.
-- The limit is the shared hardware. Most likely memory bandwidth (the NumPy stencil reads and writes a lot of memory), but we did not separate it from a CPU or virtualization limit.
-- At 1024^2 each strip is small and probably fits in cache, which could explain the better speedup there (hypothesis, not tested).
-- On separate physical machines we expect better scaling; we could not test that.
+## Discussion
+- The best speedup is 1.80x at 6 workers. At 8 workers it drops to 1.55x.
+- Speedup is far from ideal. A likely reason is the control result: all four containers share one laptop and its memory. Communication cost (halo exchange) adds to it. We did not measure which of the two matters more.
+- With only 3 runs per point, small differences are not reliable. For example 2 workers ranged from 4.85 s to 6.92 s, and 8 workers from 3.25 s to 4.69 s.
+- The numbers are specific to this machine and do not say how the program would scale on a real multi-node cluster.
+
+## Failed attempt on VirtualBox
+We first tried the benchmark inside a Kali VM on VirtualBox (4 vCPU, 3.8 GiB). It worked for 1, 2 and 4 workers, but runs with 6 and 8 workers hung. Name resolution between containers worked (`hostname` ran on 6 ranks) and RAM/swap were fine, so we suspect the container-to-container network inside the VM; we did not find the exact cause. Those numbers are not used.
