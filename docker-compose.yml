@@ -32,6 +32,14 @@ services:
     depends_on:
       node0: {condition: service_healthy}
     volumes: [".:/home/student/work"]
+  node3:
+    build: .
+    hostname: node3
+    container_name: node3
+    networks: [clusternet]
+    depends_on:
+      node0: {condition: service_healthy}
+    volumes: [".:/home/student/work"]
 networks:
   clusternet:
     driver: bridge

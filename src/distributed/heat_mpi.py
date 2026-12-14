@@ -1,6 +1,6 @@
 """MPI version: 2D heat diffusion, the grid split into row strips (1D decomposition).
 
-    mpirun --hostfile hostfile -n 6 python3 src/distributed/heat_mpi.py --n 1024 --steps 500
+    mpirun --hostfile hostfile -n 8 python3 src/distributed/heat_mpi.py --n 1024 --steps 500
 
 Each rank owns a strip of rows plus 2 "halo" rows (copies of its neighbours' boundary
 rows). Every step: (1) swap halo rows with the rank above and below (Sendrecv),
