@@ -11,7 +11,7 @@ SCx61 Distributed Computing, BFCAI Benha University, Fall 2026. Supervisor: Eng.
 | Nedaa Nader Abdullah | [nedaanaderv](https://github.com/nedaanaderv) | Speedup chart and scaling analysis |
 | Mustafa Sameh Salem | [mustafasaaam](https://github.com/mustafasaaam) | Architecture diagram and README text |
 | Mostafa Adel Abdelfattah | [mostafaadelabdulfattah-max](https://github.com/mostafaadelabdulfattah-max) | Web console |
-| Mahmoud Radi El-Gamal | [MahmoudElgamal77](https://github.com/MahmoudElgamal77) | Clone test, demo video, LinkedIn post |
+| Mahmoud Radi El-Gamal | [MahmoudElgamal77](https://github.com/MahmoudElgamal77) | Clone test, demo video |
 
 Details per member: [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and `docs/members/`.
 
