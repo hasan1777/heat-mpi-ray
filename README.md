@@ -16,7 +16,7 @@ SCx61 Distributed Computing, BFCAI Benha University, Fall 2026. Supervisor: Eng.
 Details per member: [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and `docs/members/`.
 
 ## Demo
-Video: _link to be added_
+Video: https://drive.google.com/file/d/1bJ-lu8ekS6h1KtJF8RvQcGyJdZOuOEib/view?usp=sharing
 
 ## The problem
 Simulating how heat spreads over a plate needs millions of cell updates per step. One process is too slow for large grids. Splitting the grid forces neighbours to exchange boundary rows every step, so communication becomes the limit.
