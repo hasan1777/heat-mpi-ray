@@ -18,6 +18,8 @@ Details per member: [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and `docs/members/`.
 ## Demo
 Video: https://drive.google.com/file/d/1bJ-lu8ekS6h1KtJF8RvQcGyJdZOuOEib/view?usp=sharing
 
+[Project post on LinkedIn](https://lnkd.in/p/dDb59k-s)
+
 ## The problem
 Simulating how heat spreads over a plate needs millions of cell updates per step. One process is too slow for large grids. Splitting the grid forces neighbours to exchange boundary rows every step, which adds communication overhead.
 At every step each inner cell is updated with `u += alpha * (up + down + left + right - 4u)` (alpha = 0.2). The boundary stays at 0 and a hot square (100) starts in the middle.
