@@ -6,10 +6,10 @@ SCx61 Distributed Computing, BFCAI Benha University, Fall 2026. Supervisor: Eng.
 
 | Name | GitHub | Part |
 |---|---|---|
-| Hassan Ali | [hasan1777](https://github.com/hasan1777) | Cluster, serial and MPI code, benchmarks, integration |
+| Hassan Ali | [hasan1777](https://github.com/hasan1777) | Cluster, serial and MPI code, integration |
 | Malak Emad Hassan | [malak775-0](https://github.com/malak775-0) | Ray version and its test |
 | Nedaa Nader Abdullah | [nedaanaderv](https://github.com/nedaanaderv) | Speedup chart and scaling analysis |
-| Mustafa Sameh Salem | [mustafasaaam](https://github.com/mustafasaaam) | Architecture diagram and README text |
+| Mustafa Sameh Salem | [mustafasaaam](https://github.com/mustafasaaam) | Benchmarking, architecture diagram and README text |
 | Mostafa Adel Abdelfattah | [mostafaadelabdulfattah-max](https://github.com/mostafaadelabdulfattah-max) | Web console |
 | Mahmoud Radi El-Gamal | [MahmoudElgamal77](https://github.com/MahmoudElgamal77) | Clone test, demo video |
 
@@ -18,15 +18,18 @@ Details per member: [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and `docs/members/`.
 ## Demo
 Video: https://drive.google.com/file/d/1bJ-lu8ekS6h1KtJF8RvQcGyJdZOuOEib/view?usp=sharing
 
+[Project post on LinkedIn](https://lnkd.in/p/dDb59k-s)
+
 ## The problem
-Simulating how heat spreads over a plate needs millions of cell updates per step. One process is too slow for large grids. Splitting the grid forces neighbours to exchange boundary rows every step, so communication becomes the limit.
+Simulating how heat spreads over a plate needs millions of cell updates per step. One process is too slow for large grids. Splitting the grid forces neighbours to exchange boundary rows every step, which adds communication overhead.
 At every step each inner cell is updated with `u += alpha * (up + down + left + right - 4u)` (alpha = 0.2). The boundary stays at 0 and a hot square (100) starts in the middle.
 
 ## Architecture
 ![architecture](docs/architecture.jpeg)
 
 - 4 Docker containers (node0 to node3) on one laptop, 2 MPI slots each, so 8 ranks.
-- MPI: the grid is cut into row strips, one per rank. Neighbours swap boundary rows with `Sendrecv` every step; rank 0 gathers the result.
+- **MPI uses 1D row strips on a 2D grid.** Each rank owns consecutive rows spanning all columns. Neighbours exchange halo rows with `Sendrecv` on `MPI.COMM_WORLD` at each step. Rank 0 gathers the result unless `--time-only` is set.
+- The implementation does not use 2D blocks or `Comm.Split`.
 - Ray: one actor per strip. A driver collects edge rows and passes them to the neighbours, with one `ray.get` per step.
 - Ray runs as one local instance inside node0; it is not spread over the four nodes.
 - More detail: [docs/readme_sections.md](docs/readme_sections.md).
@@ -43,7 +46,10 @@ docker compose down
 MPI on 8 ranks: `docker exec -u student -w /home/student/work node0 mpirun --hostfile hostfile -n 8 python3 src/distributed/heat_mpi.py --n 1024 --steps 500`
 
 ## Results
-n = 1024, 500 steps, median of 3 runs, measured on Hassan's laptop (WSL2). All four containers share that one laptop.
+
+### 1024 × 1024 — MPI and Ray
+
+500 steps, median of 3 runs, measured on Hassan's laptop (WSL2). All four containers share that one laptop.
 
 | workers | MPI (s) | speedup | efficiency | Ray (s) | Ray vs MPI |
 |---|---|---|---|---|---|
@@ -56,6 +62,23 @@ n = 1024, 500 steps, median of 3 runs, measured on Hassan's laptop (WSL2). All f
 ![speedup](docs/speedup.png)
 
 Control experiment: 8 serial runs started together each took about 59 s, against 8.584 s for one alone. The machine gives almost no real parallel capacity, which limits every speedup above. Full analysis: [docs/scaling_analysis.md](docs/scaling_analysis.md) and [docs/mpi_vs_ray.md](docs/mpi_vs_ray.md).
+
+<a id="mpi-4096"></a>
+
+### 4096 × 4096 — MPI
+
+This earlier experiment used three Docker containers on one laptop and 100 steps. Each time is the median of [three runs](benchmarks/results_4096.csv). Speedup uses the one-rank MPI time for this grid. Efficiency is speedup divided by the number of ranks.
+
+| MPI ranks | Median time (s) | Speedup | Efficiency |
+|---:|---:|---:|---:|
+| 1 | 29.451 | 1.00× | 100% |
+| 2 | 24.914 | 1.18× | 59% |
+| 4 | 24.862 | 1.18× | 30% |
+| 6 | 22.380 | 1.32× | 22% |
+
+Six ranks cut the median time from 29.451 s to 22.380 s, a modest **1.32× speedup**. In a separate [20-step control experiment](https://github.com/hasan1777/heat-mpi-ray/blob/14a5ceefd46ee0332108b18899f2cdbe7500ded0/docs/scaling_analysis.md), a serial run took 6.354 s alone. Six simultaneous serial runs took 29.9–32.3 s each, even without MPI. This points to competition for shared hardware. Memory bandwidth is a likely constraint because each step reads and writes large arrays, but the experiment did not isolate it from CPU or virtualization limits.
+
+The container count and step count also changed between experiments, so the difference in speedup cannot be attributed to grid size alone.
 
 ## Correctness
 Both the MPI and the Ray version give exactly the serial grid: `max |serial - distributed| = 0.000e+00`. Checked by `tests/test_correctness.py` (MPI) and `tests/test_ray.py` (Ray, 1, 4 and 8 workers).

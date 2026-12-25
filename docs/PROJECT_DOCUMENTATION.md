@@ -67,7 +67,7 @@ The experiment runs on a cluster of four Docker containers (`node0`…`node3`, t
 │   ├── make_speedup.py       median table + docs/speedup.png
 │   ├── results.csv           official MPI timings
 │   ├── ray_results.csv       official Ray timings
-│   ├── results_4096.csv      older 4096x4096 timings (not used in the official analysis)
+│   ├── results_4096.csv      4096x4096 MPI timings (3 containers, 100 steps)
 │   └── fault_test.sh         kill-one-worker experiment
 ├── webui/                    Local web console (console.py + static/)
 ├── docs/                     Analysis, evidence, diagrams, member notes
@@ -260,7 +260,7 @@ This means the machine gives almost no real parallel capacity to the containers,
 
 ### 9.5 Other data points
 - Live runs (for example from the web console) vary from run to run: the same serial job took 8.584 s once and about 12 s another time. Only the tables above are the official numbers.
-- `benchmarks/results_4096.csv` holds older 4096 x 4096 timings from an earlier setup; it is not used in the analysis above.
+- `benchmarks/results_4096.csv` contains the earlier 4096 × 4096 MPI runs. See the [separate README results](../README.md#mpi-4096) for the three-container setup, 100-step timings and scaling limits.
 - A first attempt to benchmark inside a VirtualBox VM hung at 6 and 8 workers; those numbers are not used (`docs/scaling_analysis.md`).
 
 ## 10. Failure analysis: the Send/Recv deadlock
@@ -342,14 +342,14 @@ The port can be changed with the `PORT` environment variable (`PORT=8000 python3
 ## 15. Team, process and AI disclosure
 | Member | Part |
 |---|---|
-| Hassan Ali (`hasan1777`) | Cluster (Docker), serial and MPI code, deadlock demo, official benchmarks, fault test, integration |
+| Hassan Ali (`hasan1777`) | Cluster (Docker), serial and MPI code, deadlock demo, fault test, integration |
 | Malak Emad Hassan (`malak775-0`) | Ray version and its test |
 | Nedaa Nader Abdullah (`nedaanaderv`) | Speedup chart and scaling analysis |
-| Mustafa Sameh Salem (`mustafasaaam`) | Architecture diagram and README text |
+| Mustafa Sameh Salem (`mustafasaaam`) | Benchmarking, architecture diagram and README text |
 | Mostafa Adel Abdelfattah (`mostafaadelabdulfattah-max`) | Web console |
 | Mahmoud Radi El-Gamal (`MahmoudElgamal77`) | Clone test and demo video (see `CONTRIBUTIONS.md` and `docs/members/`) |
 
-- **Workflow.** Each member works on a branch and commits from their own GitHub account; the history matches `CONTRIBUTIONS.md`. The official measurements were taken on one machine (Hassan's) and analysed by Nedaa.
+- **Workflow.** Mustafa Sameh Salem handled benchmarking on Hassan’s laptop. Nedaa Nader Abdullah analysed the results and prepared the speedup chart.
 - **AI use.** We used an AI assistant (Claude). It is disclosed in commit messages (`AI assistance: Claude`) and in `docs/members/`. Every member is expected to understand and be able to explain their own part.
 - **Secrets.** No tokens, passwords or `.env` files are committed (`.env` is in `.gitignore`).
 - **Release.** Tag `v1.0` marks the delivered version.

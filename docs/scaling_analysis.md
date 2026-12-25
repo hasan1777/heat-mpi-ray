@@ -5,7 +5,7 @@
 - Machine: Hassan's laptop, WSL2; `nproc` = 16, 3.6 GiB RAM visible to WSL
 - Cluster: 4 Docker containers (node0..node3), 2 MPI slots each, Open MPI 4.1.4
 - Method: 3 runs per worker count; the table uses the median
-- The measurements were taken by Hassan; the chart and this analysis were prepared by the member who owns this file.
+- Mustafa Sameh Salem handled benchmarking on Hassan’s laptop. Nedaa Nader Abdullah prepared the chart and analysed the results.
 
 ## Results (MPI)
 | workers | median time (s) | speedup | efficiency | min / max (s) |
